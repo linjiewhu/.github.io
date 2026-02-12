@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鸭鸭のCFO成长全景路径</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF', // 咨询专业蓝
+                        capricorn: '#94A3B8', // 摩羯沉稳灰
+                        infp: '#C084FC', // INFP温柔紫
+                        accent: '#FBBF24', // 进度金色
+                        neutral: '#F8FAFC', // 背景浅灰
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+            }
+            .timeline-connector {
+                @apply absolute top-1/2 left-[calc(100%-1rem)] w-full h-0.5 bg-primary/20 -translate-y-1/2 z-0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral min-h-screen font-sans text-gray-800">
+    <!-- 顶部导航 -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm shadow-sm px-4 py-3">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-lg font-bold text-primary flex items-center gap-2">
+                <i class="fa fa-line-chart"></i>
+                <span>CFO成长全景路径</span>
+            </h1>
+            <span class="text-sm text-capricorn flex items-center gap-1">
+                <i class="fa fa-user"></i>
+                30岁 · CPA · 外企咨询PM
+            </span>
+        </div>
+    </nav>
+
+    <!-- 英雄区：核心结论+总进度 -->
+    <header class="bg-gradient-to-r from-primary/90 to-primary py-16 px-4 text-white">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-12">
+            <div class="md:w-1/2">
+                <h1 class="text-3xl md:text-4xl font-bold mb-4">鸭鸭のCFO进阶之路</h1>
+                <p class="text-xl mb-6 opacity-90">专业为基，性格为翼，稳扎稳打走向顶峰</p>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa fa-check-circle text-accent text-xl"></i>
+                        <span>当前起点：超越85%同赛道从业者</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i class="fa fa-check-circle text-accent text-xl"></i>
+                        <span>目标达成：38-40岁（7-10年）</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i class="fa fa-check-circle text-accent text-xl"></i>
+                        <span>核心优势：业务+财务+管理+性格 四维适配</span>
+                    </div>
+                </div>
+            </div>
+            <div class="md:w-1/2 relative w-64 h-64">
+                <canvas id="totalProgressChart"></canvas>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+                    <span class="block text-4xl font-bold">35%</span>
+                    <span class="text-sm opacity-80">已完成基础积累</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-12">
+        <!-- 模块1：个人核心画像（双卡片可视化） -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-2 text-primary">
+                <i class="fa fa-id-card-o"></i>
+                个人核心画像 · 黄金起点
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 硬实力卡片 -->
+                <div class="card-hover bg-white rounded-xl shadow p-6 border border-gray-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                            <i class="fa fa-certificate text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold">硬实力底座</h3>
+                    </div>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-check text-accent mt-1"></i>
+                            <div>
+                                <span class="font-medium">注册会计师（CPA）</span>
+                                <p class="text-sm text-gray-500">财务高管核心门槛，专业无短板</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-check text-accent mt-1"></i>
+                            <div>
+                                <span class="font-medium">外企咨询公司</span>
+                                <p class="text-sm text-gray-500">贴合目标赛道，精通行业规则</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-check text-accent mt-1"></i>
+                            <div>
+                                <span class="font-medium">项目经理（PM）</span>
+                                <p class="text-sm text-gray-500">具备项目管控、交付、团队协调能力</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 性格特质卡片 -->
+                <div class="card-hover bg-white rounded-xl shadow p-6 border border-gray-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-infp/10 flex items-center justify-center text-infp">
+                            <i class="fa fa-heart-o text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold">性格特质加成</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-capricorn/5 p-4 rounded-lg">
+                            <h4 class="font-medium mb-2 text-capricorn">摩羯座特质</h4>
+                            <p class="text-sm">自律靠谱 · 目标坚定 · 风险敏感 · 长期主义</p>
+                        </div>
+                        <div class="bg-infp/5 p-4 rounded-lg">
+                            <h4 class="font-medium mb-2 text-infp">INFP特质</h4>
+                            <p class="text-sm">共情力强 · 洞察敏锐 · 理想主义 · 人文关怀</p>
+                        </div>
+                        <div class="col-span-2 bg-primary/5 p-4 rounded-lg">
+                            <h4 class="font-medium mb-2 text-primary">特质融合</h4>
+                            <p class="text-sm">理性风控+感性共情，打造「不冰冷的专业型高管」</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模块2：性格×CFO 适配雷达图 -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-2 text-primary">
+                <i class="fa fa-area-chart"></i>
+                性格×CFO · 天生适配度分析
+            </h2>
+            <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="h-80">
+                        <canvas id="personalityFitChart"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-semibold">核心适配逻辑</h3>
+                        <p class="text-gray-600">咨询公司CFO的核心竞争力，在于「懂数字、懂业务、懂人」，而她的性格特质完美覆盖这三大维度：</p>
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-capricorn/20 flex items-center justify-center text-capricorn mt-0.5">
+                                    <i class="fa fa-shield"></i>
+                                </div>
+                                <div>
+                                    <span class="font-medium">摩羯稳=风险管控力</span>
+                                    <p class="text-sm text-gray-500">适配CFO「管钱、管风险、管战略」的核心职责，拒绝盲目冒进</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-infp/20 flex items-center justify-center text-infp mt-0.5">
+                                    <i class="fa fa-users"></i>
+                                </div>
+                                <div>
+                                    <span class="font-medium">INFP暖=团队凝聚力</span>
+                                    <p class="text-sm text-gray-500">咨询行业「人比资产重要」，共情力让她能协调合伙人、团队与客户</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary mt-0.5">
+                                    <i class="fa fa-balance-scale"></i>
+                                </div>
+                                <div>
+                                    <span class="font-medium">双特质融=决策平衡感</span>
+                                    <p class="text-sm text-gray-500">既守得住合规底线，又能理解业务痛点，避免财务与业务对立</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模块3：职业路径 横向时间轴（核心可视化） -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-2 text-primary">
+                <i class="fa fa-road"></i>
+                职业进阶 · 10年可视化时间轴
+            </h2>
+            <div class="relative">
+                <!-- 时间轴主线 -->
+                <div class="absolute top-1/2 left-0 w-full h-2 bg-primary/10 rounded-full -translate-y-1/2 z-0"></div>
+                <div class="absolute top-1/2 left-0 w-[35%] h-2 bg-accent rounded-full -translate-y-1/2 z-10"></div>
+
+                <!-- 时间轴节点：当前位置 -->
+                <div class="relative z-20 flex items-center mb-12">
+                    <div class="w-16 h-16 rounded-full bg-accent flex items-center justify-center text-white shadow-lg border-4 border-white">
+                        <i class="fa fa-flag text-2xl"></i>
+                    </div>
+                    <div class="ml-6 bg-white rounded-lg shadow p-5 card-hover border-l-4 border-accent">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-accent">当前阶段 · 30岁</span>
+                            <span class="text-sm bg-accent/10 text-accent px-2 py-1 rounded">进度35%</span>
+                        </div>
+                        <h3 class="text-lg font-semibold">咨询公司项目经理</h3>
+                        <p class="text-gray-500 text-sm mt-1">核心能力：项目交付、成本管控、团队协调</p>
+                        <p class="text-gray-500 text-sm">核心瓶颈：缺乏全盘财务与经营管理视角</p>
+                    </div>
+                </div>
+
+                <!-- 时间轴节点：30-33岁 -->
+                <div class="relative z-20 flex items-center mb-12 ml-[20%]">
+                    <div class="timeline-connector"></div>
+                    <div class="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-white shadow border-4 border-white">
+                        <i class="fa fa-level-up text-xl"></i>
+                    </div>
+                    <div class="ml-6 bg-white rounded-lg shadow p-5 card-hover border-l-4 border-primary">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-primary">第一阶段 · 30-33岁</span>
+                            <span class="text-sm bg-primary/10 text-primary px-2 py-1 rounded">目标进度60%</span>
+                        </div>
+                        <h3 class="text-lg font-semibold">财务经理 / 高级财务BP</h3>
+                        <ul class="text-gray-500 text-sm mt-1 space-y-1">
+                            <li>✓ 转型核心财务岗，负责项目财务全盘</li>
+                            <li>✓ 补全预算、营收、现金流管控能力</li>
+                            <li>✓ 考取CFA二级（可选，强化资本思维）</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 时间轴节点：33-36岁 -->
+                <div class="relative z-20 flex items-center mb-12 ml-[40%]">
+                    <div class="timeline-connector"></div>
+                    <div class="w-14 h-14 rounded-full bg-primary/80 flex items-center justify-center text-white shadow border-4 border-white">
+                        <i class="fa fa-building text-xl"></i>
+                    </div>
+                    <div class="ml-6 bg-white rounded-lg shadow p-5 card-hover border-l-4 border-primary/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-primary/80">第二阶段 · 33-36岁</span>
+                            <span class="text-sm bg-primary/10 text-primary/80 px-2 py-1 rounded">目标进度80%</span>
+                        </div>
+                        <h3 class="text-lg font-semibold">财务副总监 / 事业部财务负责人</h3>
+                        <ul class="text-gray-500 text-sm mt-1 space-y-1">
+                            <li>✓ 参与公司经营决策与战略制定</li>
+                            <li>✓ 搭建合伙人激励与业务取舍模型</li>
+                            <li>✓ 积累融资、税务筹划实战经验</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 时间轴节点：36-40岁 -->
+                <div class="relative z-20 flex items-center ml-[60%]">
+                    <div class="timeline-connector"></div>
+                    <div class="w-16 h-16 rounded-full bg-primary/60 flex items-center justify-center text-white shadow-lg border-4 border-white">
+                        <i class="fa fa-trophy text-2xl"></i>
+                    </div>
+                    <div class="ml-6 bg-white rounded-lg shadow p-5 card-hover border-l-4 border-primary/60">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-primary/60">终极阶段 · 36-40岁</span>
+                            <span class="text-sm bg-primary/10 text-primary/60 px-2 py-1 rounded">目标进度100%</span>
+                        </div>
+                        <h3 class="text-lg font-semibold">财务总监（FD）→ 咨询公司CFO</h3>
+                        <ul class="text-gray-500 text-sm mt-1 space-y-1">
+                            <li>✓ 全面负责财务战略与资本运作</li>
+                            <li>✓ 搭建全公司内控与风控体系</li>
+                            <li>✓ 成为合伙人级别的核心高管</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模块4：核心能力缺口 漏斗图 -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-2 text-primary">
+                <i class="fa fa-filter"></i>
+                核心能力 · 缺口与提升方向
+            </h2>
+            <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="h-80">
+                        <canvas id="abilityGapChart"></canvas>
+                    </div>
+                    <div class="space-y-6">
+                        <h3 class="text-xl font-semibold">四大核心缺口 · 精准突破</h3>
+                        <div class="space-y-4">
+                            <!-- 缺口1 -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-medium text-red-500 flex items-center gap-2">
+                                    <i class="fa fa-arrow-down"></i>项目管理 → 全盘财务
+                                </h4>
+                                <p class="text-sm text-gray-500 mt-1">从「单项目成本」升级为「全公司预算、营收、现金流管控」，跳出项目视角看全局</p>
+                                <p class="text-sm text-primary mt-1">提升动作：主动承接公司年度预算编制项目</p>
+                            </div>
+                            <!-- 缺口2 -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-medium text-red-500 flex items-center gap-2">
+                                    <i class="fa fa-arrow-down"></i>交付思维 → 经营思维
+                                </h4>
+                                <p class="text-sm text-gray-500 mt-1">从「把项目做好」升级为「帮公司赚钱」，理解业务取舍、合伙人激励逻辑</p>
+                                <p class="text-sm text-primary mt-1">提升动作：参与公司新业务孵化的财务测算</p>
+                            </div>
+                            <!-- 缺口3 -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-medium text-red-500 flex items-center gap-2">
+                                    <i class="fa fa-arrow-down"></i>基础财务 → 高阶财务
+                                </h4>
+                                <p class="text-sm text-gray-500 mt-1">补全税务筹划、股权架构、融资对接、内控搭建等CPA理论落地能力</p>
+                                <p class="text-sm text-primary mt-1">提升动作：跟随CFO参与1-2次融资或并购尽调</p>
+                            </div>
+                            <!-- 缺口4 -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-medium text-red-500 flex items-center gap-2">
+                                    <i class="fa fa-arrow-down"></i>团队沟通 → 高管影响力
+                                </h4>
+                                <p class="text-sm text-gray-500 mt-1">无需变外向，以「专业+真诚」建立对上（合伙人）、平级、对下的信任穿透力</p>
+                                <p class="text-sm text-primary mt-1">提升动作：主导跨部门财务沟通会，输出专业观点</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模块5：专属路线 + 暖心支持 -->
+        <section>
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-2 text-primary">
+                <i class="fa fa-star"></i>
+                专属路线 · 暖心支持方案
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 专属路线 -->
+                <div class="card-hover bg-white rounded-xl shadow p-6 border border-gray-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                            <i class="fa fa-map-marker text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold">她的专属CFO路线</h3>
+                    </div>
+                    <div class="bg-primary/5 rounded-lg p-5 mb-4">
+                        <h4 class="font-bold text-center mb-3">专业稳重型 · 长期主义 · 人文型高管</h4>
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-check text-primary"></i>
+                                <span>拒绝无效应酬，靠专业立足</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-check text-primary"></i>
+                                <span>兼顾数字与团队，温柔管理</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-check text-primary"></i>
+                                <span>发挥风控优势，做稳健决策者</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-check text-primary"></i>
+                                <span>以理想主义驱动，长期深耕</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 text-sm">无需强迫自己改变天性，只需放大优势，稳步前行。</p>
+                </div>
+
+                <!-- 暖心话术 -->
+                <div class="card-hover bg-gradient-to-br from-infp/10 to-capricorn/10 rounded-xl shadow p-6 border border-gray-200">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-infp/20 flex items-center justify-center text-infp">
+                            <i class="fa fa-comment text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold">你可直接对她说的话</h3>
+                    </div>
+                    <div class="bg-white/80 rounded-lg p-5 shadow-inner">
+                        <p class="italic text-gray-700 leading-relaxed">
+                            “看完你的职业路径分析，我才发现你现在的起点有多厉害~
+                            <br><br>
+                            你不用逼自己变成那种强势的高管，你的温柔，恰恰是做咨询CFO最珍贵的优势。不用急，一步一步来，从项目财务慢慢转向全盘管理，你一定能成为自己想做的那种CFO。
+                       ”
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-primary/90 text-white py-8 px-4 mt-12">
+        <div class="max-w-7xl mx-auto text-center">
+            <p class="mb-2">鸭鸭のCFO成长全景路径</p>
+            <p class="text-sm opacity-70">专业规划 · 温柔陪伴 · 稳达顶峰</p>
+        </div>
+    </footer>
+
+    <script>
+        // 总进度环形图
+        const totalProgressCtx = document.getElementById('totalProgressChart').getContext('2d');
+        new Chart(totalProgressCtx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [35, 65],
+                    backgroundColor: ['#FBBF24', '#E2E8F0'],
+                    borderWidth: 0,
+                    cutout: '80%',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                }
+            }
+        });
+
+        // 性格适配雷达图
+        const personalityFitCtx = document.getElementById('personalityFitChart').getContext('2d');
+        new Chart(personalityFitCtx, {
+            type: 'radar',
+            data: {
+                labels: ['风险管控', '战略思维', '团队协调', '共情能力', '专业能力', '长期坚持'],
+                datasets: [{
+                    label: '她的能力值',
+                    data: [90, 85, 80, 95, 90, 95],
+                    backgroundColor: 'rgba(192, 132, 252, 0.2)',
+                    borderColor: '#C084FC',
+                    pointBackgroundColor: '#C084FC',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#C084FC'
+                }, {
+                    label: 'CFO要求值',
+                    data: [95, 90, 85, 70, 95, 90],
+                    backgroundColor: 'rgba(22, 93, 255, 0.2)',
+                    borderColor: '#165DFF',
+                    pointBackgroundColor: '#165DFF',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#165DFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0,0,0,0.1)' },
+                        grid: { color: 'rgba(0,0,0,0.1)' },
+                        pointLabels: { font: { size: 12 } },
+                        ticks: {
+                            stepSize: 20,
+                            backdropColor: 'transparent'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+
+        // 能力缺口漏斗图
+        const abilityGapCtx = document.getElementById('abilityGapChart').getContext('2d');
+        new Chart(abilityGapCtx, {
+            type: 'bar',
+            data: {
+                labels: ['高管影响力', '高阶财务能力', '经营管理思维', '全盘财务管理', '当前核心能力'],
+                datasets: [{
+                    label: '当前能力',
+                    data: [40, 55, 60, 65, 90],
+                    backgroundColor: '#165DFF',
+                    borderRadius: 6
+                }, {
+                    label: 'CFO要求',
+                    data: [90, 95, 90, 95, 90],
+                    backgroundColor: '#E2E8F0',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: '能力评分（100分制）'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.raw + '分';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
